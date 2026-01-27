@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html>
+<head><title>Quản lý sản phẩm</title></head>
+<body>
+    <h1>Danh sách sản phẩm</h1>
+    <a href="/add">Thêm sản phẩm</a>
+    <table border="1" style="width:100%; margin-top: 20px;">
+        <thead>
+            <tr>
+                <th>Hình ảnh</th> <th>Tên sản phẩm</th> <th>Giá</th> <th>Số lượng</th> <th>Hành động</th>
+            </tr>
+        </thead>
+        <tbody>
+            <% products.forEach(product => { %>
+                <tr>
+                    <td><img src="<%= product.url_image %>" width="100"></td>
+                    <td><%= product.name %></td>
+                    <td><%= product.price %></td>
+                    <td><%= product.quantity %></td>
+                    <td>
+                        <form action="/delete/<%= product.id %>" method="POST" onsubmit="return confirm('Xóa?')">
+                            <button type="submit">Xóa</button>
+                        </form>
+                    </td>
+                </tr>
+            <% }) %>
+        </tbody>
+    </table>
+</body>
+</html>

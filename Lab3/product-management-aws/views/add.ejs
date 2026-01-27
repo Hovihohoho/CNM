@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html>
+<head><title>Thêm sản phẩm</title></head>
+<body>
+    <h1>Thêm sản phẩm mới</h1>
+    <form action="/add" method="POST" enctype="multipart/form-data">
+        <input type="text" name="name" placeholder="Tên sản phẩm" required><br>
+        <input type="number" name="price" placeholder="Giá" required><br>
+        <input type="number" name="quantity" placeholder="Số lượng" required><br>
+        <input type="file" name="image" accept="image/*" required><br>
+        <button type="submit">Lưu sản phẩm</button>
+    </form>
+    <a href="/">Quay lại</a>
+</body>
+</html>
