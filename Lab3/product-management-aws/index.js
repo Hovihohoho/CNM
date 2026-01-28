@@ -76,3 +76,50 @@ app.post('/delete/:id', async (req, res) => {
 
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => console.log(`Server running at http://localhost:${PORT}`));
+// Lấy thông tin sản phẩm để hiển thị lên form sửa
+app.get('/edit/:id', async (req, res) => {
+    try {
+        const { id } = req.params;
+        const data = await docClient.send(new GetCommand({
+            TableName: process.env.DYNAMODB_TABLE_NAME,
+            Key: { id }
+        }));
+        res.render('edit', { product: data.Item });
+    } catch (err) {
+        res.status(500).send(err.message);
+    }
+});
+
+// Xử lý cập nhật dữ liệu
+app.post('/edit/:id', upload.single('image'), async (req, res) => {
+    const { id } = req.params;
+    const { name, price, quantity, currentImageUrl } = req.body;
+    let imageUrl = currentImageUrl;
+
+    try {
+        // Nếu người dùng chọn ảnh mới, upload lên S3
+        if (req.file) {
+            const imageKey = `${Date.now()}_${req.file.originalname}`;
+            await s3Client.send(new PutObjectCommand({
+                Bucket: process.env.S3_BUCKET_NAME,
+                Key: imageKey,
+                Body: req.file.buffer,
+                ContentType: req.file.mimetype
+            }));
+            imageUrl = `https://${process.env.S3_BUCKET_NAME}.s3.${process.env.REGION}.amazonaws.com/${imageKey}`;
+        }
+
+        // Cập nhật lại trong DynamoDB
+        await docClient.send(new PutCommand({
+            TableName: process.env.DYNAMODB_TABLE_NAME,
+            Item: { 
+                id, 
+                name, 
+                price: Number(price), 
+                quantity: Number(quantity), 
+                url_image: imageUrl 
+            }
+        }));
+        res.redirect('/');
+    } catch (err) { res.status(500).send(err.message); }
+});
